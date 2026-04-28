@@ -1,0 +1,159 @@
+/* --- Base & Reset --- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    background-color: #030303;
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    overflow: hidden; 
+    width: 100vw; height: 100vh;
+}
+
+/* --- Dynamic Background: Light Rays & Particles --- */
+#god-rays { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; pointer-events: none; transition: opacity 1s ease; }
+body.bazaar-active #god-rays { opacity: 0; }
+.ray {
+    position: absolute; top: -50%; left: 50%; width: 150vw; height: 30px;
+    background: linear-gradient(90deg, transparent, rgba(197, 155, 39, 0.08), rgba(197, 155, 39, 0.2), rgba(197, 155, 39, 0.08), transparent);
+    transform-origin: center; filter: blur(40px);
+}
+.ray-1 { animation: sweepRay 18s ease-in-out infinite alternate; }
+.ray-2 { top: 100%; background: linear-gradient(90deg, transparent, rgba(89, 0, 0, 0.15), transparent); animation: sweepRay2 22s ease-in-out infinite alternate; }
+
+@keyframes sweepRay { 0% { transform: rotate(-30deg) translateY(-200px); } 100% { transform: rotate(30deg) translateY(200px); } }
+@keyframes sweepRay2 { 0% { transform: rotate(45deg) translateY(300px); } 100% { transform: rotate(-45deg) translateY(-300px); } }
+
+.ambient-blooms {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 15% 20%, rgba(89, 0, 0, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(197, 155, 39, 0.12) 0%, transparent 40%);
+    z-index: -3; transition: transform 0.2s ease-out;
+}
+
+#particle-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; pointer-events: none; }
+.ember {
+    position: absolute; border-radius: 50%; background: #ffd700;
+    box-shadow: 0 0 10px #ffd700, 0 0 20px #8b0000; opacity: 0; animation: floatEmber linear forwards;
+}
+@keyframes floatEmber {
+    0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+    20% { opacity: 0.9; } 80% { opacity: 0.9; }
+    100% { transform: translateY(-20vh) scale(1.5); opacity: 0; }
+}
+
+/* --- THE DEBUGGED, VISIBLE, MULTI-DIRECTIONAL SCUFFED GOLD --- */
+.scuffed-gold {
+    font-family: 'Cinzel', serif; font-weight: 900;
+    
+    background-image: 
+        /* Layer 1: The Ambient Dents (Soft wear) */
+        url("data:image/svg+xml;utf8,<svg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'><filter id='dents'><feTurbulence type='fractalNoise' baseFrequency='0.05' numOctaves='3'/><feColorMatrix type='matrix' values='0 0 0 0 0.15  0 0 0 0 0.05  0 0 0 0 0  0 0 0 10 -8'/></filter><rect width='100%' height='100%' filter='url(%23dents)' opacity='0.4'/></svg>"),
+        
+        /* Layer 2: The Multi-Directional Scratches (Visually confirmed) */
+        url("data:image/svg+xml;utf8,<svg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'><filter id='scratch'><feTurbulence type='fractalNoise' baseFrequency='0.01 0.7' numOctaves='2'/><feColorMatrix type='matrix' values='0 0 0 0 0.1  0 0 0 0 0.05  0 0 0 0 0  0 0 0 25 -17'/></filter><g filter='url(%23scratch)' opacity='0.55'><rect width='200%' height='200%' x='-50%' y='-50%' transform='rotate(35 200 200)'/><rect width='200%' height='200%' x='-50%' y='-50%' transform='rotate(-50 200 200)'/></g></svg>"),
+        
+        /* Layer 3: The Pure Gold Gradient Base */
+        linear-gradient(110deg, #8b6508 0%, #d4af37 20%, #ffef96 35%, #ffd700 50%, #8b6508 80%, #ffdf00 100%);
+    
+    /* Lock the size of the damage, let the gradient stretch */
+    background-size: 250px 250px, 400px 400px, 300% 300%;
+    
+    /* CRITICAL FIX: Multiply blending burns the scratches directly into the bright gold gradient */
+    background-blend-mode: multiply, multiply, normal;
+    
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    
+    /* Radiant Glow */
+    filter: drop-shadow(0px 0px 20px rgba(255, 215, 0, 0.4)) drop-shadow(0px 10px 15px rgba(0, 0, 0, 0.8));
+    
+    /* Animate ONLY the 3rd layer (the gradient), making light pass beneath the fixed scratches */
+    animation: shineReflect 7s ease-in-out infinite alternate;
+}
+@keyframes shineReflect {
+    0% { background-position: 0 0, 0 0, 0% 50%; }
+    100% { background-position: 0 0, 0 0, 100% 50%; }
+}
+
+/* --- The Nav Axis & Rig System --- */
+#nav-axis { position: fixed; top: 50%; left: 15%; right: 15%; height: 2px; z-index: 100; }
+#nav-master-rig {
+    position: absolute; top: 50%; left: 0%; transform: translate(-50%, -50%) scale(1);
+    display: flex; flex-direction: column; align-items: center; gap: 30px;
+    transition: left 2.5s cubic-bezier(0.4, 0, 0.2, 1), top 1.5s cubic-bezier(0.65, 0, 0.35, 1), transform 1.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+#yin-yang-spinner {
+    position: relative; width: 300px; height: 300px; border-radius: 50%;
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.02);
+    animation: mysticalSpin 12s linear infinite;
+    transition: box-shadow 0.8s ease, filter 0.8s ease; pointer-events: none;
+}
+@keyframes mysticalSpin { 100% { transform: rotate(360deg); } }
+
+/* Yin-Yang Geometry */
+.yy-half { position: absolute; width: 150px; height: 300px; }
+.left-half { left: 0; background-color: #f2f2f2; border-radius: 150px 0 0 150px; }
+.right-half { right: 0; background-color: #0a0a0a; border-radius: 0 150px 150px 0; border: 1px solid #1a1a1a; }
+.yy-circle { position: absolute; width: 150px; height: 150px; border-radius: 50%; left: 75px; display: flex; justify-content: center; align-items: center; }
+.top-circle { top: 0; background-color: #f2f2f2; }
+.bottom-circle { bottom: 0; background-color: #0a0a0a; border: 1px solid #1a1a1a; }
+.yy-dot { width: 45px; height: 45px; border-radius: 50%; }
+.black-dot { background-color: #0a0a0a; }
+.white-dot { background-color: #f2f2f2; }
+
+/* STOPPED STATE (Gold Flare) */
+#nav-master-rig.stopped #yin-yang-spinner {
+    box-shadow: 0 0 80px rgba(255, 215, 0, 0.6), inset 0 0 20px rgba(255, 215, 0, 0.4);
+    filter: brightness(1.2); pointer-events: auto; cursor: pointer;
+}
+#nav-master-rig.stopped #yin-yang-spinner:hover {
+    box-shadow: 0 0 120px rgba(255, 215, 0, 0.9), inset 0 0 40px rgba(255, 215, 0, 0.6);
+}
+
+#floating-bazaar-name {
+    font-size: 2.8rem; letter-spacing: 4px; opacity: 0; transform: translateY(20px);
+    transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: absolute; top: 110%; width: 600px; text-align: center; pointer-events: none;
+}
+#nav-master-rig.stopped #floating-bazaar-name { opacity: 1; transform: translateY(0); }
+
+/* BAZAAR ACTIVE STATE */
+body.bazaar-active #nav-master-rig {
+    left: 100px !important; top: -35vh !important;
+    transform: translate(-50%, -50%) scale(0.25);
+}
+body.bazaar-active #floating-bazaar-name { opacity: 0; }
+body.bazaar-active #yin-yang-spinner { pointer-events: auto !important; cursor: pointer; }
+
+/* Content Pages */
+#content-container {
+    position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+    padding: 100px 50px 50px 50px;
+    display: flex; justify-content: center; align-items: center; pointer-events: none;
+}
+.page-section {
+    position: absolute; width: 100%; max-width: 1400px;
+    opacity: 0; transform: translateY(60px) scale(0.95); filter: blur(10px);
+    transition: all 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.page-section.active {
+    opacity: 1; transform: translateY(0) scale(1); filter: blur(0); pointer-events: auto;
+}
+
+h1 { text-align: center; font-size: 4rem; margin-bottom: 50px; }
+.content-layout { display: flex; gap: 80px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.content-layout img {
+    max-width: 600px; width: 100%; border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(255, 215, 0, 0.2);
+    transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.6s ease;
+}
+.content-layout img:hover { transform: translateY(-10px) scale(1.03); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9), 0 0 35px rgba(255, 215, 0, 0.4); }
+.vertical-layout img { max-width: 400px; max-height: 70vh; object-fit: cover; }
+
+.text-block { 
+    max-width: 550px; background: rgba(15, 15, 15, 0.6);
+    backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.05); border-left: 4px solid #d4af37;
+    padding: 30px; border-radius: 0 12px 12px 0; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.text-block p { font-size: 1.3rem; line-height: 1.7; margin-bottom: 25px; }
+.text-block p:last-child { margin-bottom: 0; }
+.text-block p span { font-size: 1rem; color: #b0b0b0; font-style: italic; display: block; margin-top: 5px; }
